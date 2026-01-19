@@ -29,8 +29,16 @@ class FaceDetector:
             self.model.predict(np.zeros((640, 640, 3), dtype=np.uint8), verbose=False)
             print(f"FaceDetector loaded successfully with model: {model_path}")
         except Exception as e:
-            print(f"Error loading model: {e}")
-            raise
+            print(f"Error loading face model {model_path}: {e}")
+            print("FALLBACK: Loading standard 'yolov8n.pt' (Object Detection).")
+            print("NOTE: This will detect 'person' class. Performance on 'face only' might be different.")
+            try:
+                self.model = YOLO('yolov8n.pt')
+                self.model.predict(np.zeros((640, 640, 3), dtype=np.uint8), verbose=False)
+                print("Fallback model loaded successfully.")
+            except Exception as e2:
+                print(f"Critical error loading fallback model: {e2}")
+                raise
 
     def detect_faces(self, frame):
         """

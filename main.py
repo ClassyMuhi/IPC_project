@@ -21,7 +21,7 @@ def main():
         print("Error: Could not open webcam.")
         return
 
-    # 1280x720 is usually a good balance for quality and speed
+
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
