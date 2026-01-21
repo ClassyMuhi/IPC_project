@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Virtual environment
 venv/
 .venv/
@@ -12,3 +13,33 @@ Thumbs.db
 
 # Env
 .env
+=======
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+env/
+.env
+
+# IDEs
+.vscode/
+.idea/
+
+# Models (Large files)
+*.pt
+*.pth
+*.onnx
+models/
+
+# Project Outputs
+outputs/
+runs/
+__pycache__/
+
+# System
+.DS_Store
+Thumbs.db
+>>>>>>> 8ee875bfb0e38b8b9e13b90f4929e05d3d16110a

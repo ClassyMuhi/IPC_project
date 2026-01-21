@@ -43,12 +43,6 @@ class FaceDetector:
     def detect_faces(self, frame):
         """
         Detect faces in the frame.
-        
-        Args:
-            frame (numpy.ndarray): Input image frame (BGR).
-            
-        Returns:
-            list: List of bounding boxes [(x1, y1, x2, y2), ...]
         """
         results = self.model(frame, verbose=False, conf=self.conf_threshold)
         

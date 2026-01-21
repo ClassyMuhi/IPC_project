@@ -19,9 +19,9 @@ def download_file(url, target_path):
         return False
 
 urls = [
-    "https://github.com/akanametov/yolo-face/releases/download/v0.0.0/yolov8n-face.pt",
-    "https://huggingface.co/Bingsu/yolov8-face/resolve/main/yolov8n-face.pt",
-    "https://github.com/derronqi/yolov8-face/releases/download/v1.0.0/yolov8n-face.pt"
+    "https://huggingface.co/junjiang/GestureFace/resolve/main/yolov8n-face.pt",
+    "https://huggingface.co/ElenaRyumina/MASAI_models/resolve/main/yolov8n-face.pt",
+    "https://github.com/akanametov/yolo-face/releases/download/v0.0.0/yolov8n-face.pt"
 ]
 
 target = "models/yolov8n-face.pt"
