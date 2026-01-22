@@ -3,12 +3,13 @@ import os
 import site
 
 # Ensure user site packages are in path (fixes ModuleNotFoundError in some envs)
-try:
-    user_site = site.getusersitepackages()
-    if user_site not in sys.path:
-        sys.path.append(user_site)
-except Exception:
-    pass
+# sys.path hack removed to ensure venv isolation
+# try:
+#     user_site = site.getusersitepackages()
+#     if user_site not in sys.path:
+#         sys.path.append(user_site)
+# except Exception:
+#     pass
 
 import cv2
 import time
@@ -34,12 +35,13 @@ def main():
         return
 
     # --- MEMBER 2: Blink Detector ---
+    blink_detector = None
     try:
         blink_detector = BlinkDetector()
         print("BlinkDetector loaded successfully.")
     except Exception as e:
-        print(f"Failed to load BlinkDetector: {e}")
-        return
+        print(f"WARNING: Failed to load BlinkDetector: {e}")
+        print("Continuing without blink detection...")
 
     # Open Webcam
     cap = None
@@ -103,7 +105,7 @@ def main():
             "blink_count": 0
         }
         
-        if face_crop is not None:
+        if face_crop is not None and blink_detector:
             # Pass crop to Blink Detector
             blink_data = blink_detector.process_frame(face_crop)
             
