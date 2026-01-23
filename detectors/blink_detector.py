@@ -1,19 +1,22 @@
+from collections import deque
 import cv2
 import mediapipe as mp
 import numpy as np
 import time
 
 class BlinkDetector:
-    def __init__(self, ear_threshold=0.21, consec_frames=2):
+    def __init__(self, ear_threshold=0.21, consec_frames=2, smoothing_window=5):
         """
         Initialize BlinkDetector with MediaPipe FaceMesh.
         
         Args:
             ear_threshold (float): Eye Aspect Ratio threshold to indicate closed eye.
             consec_frames (int): Number of consecutive frames the eye must be closed to count as a blink.
+            smoothing_window (int): Number of frames to use for EAR smoothing.
         """
         self.ear_threshold = ear_threshold
         self.consec_frames = consec_frames
+        self.smoothing_window = smoothing_window
         
         # Initialize MediaPipe FaceMesh
         self.mp_face_mesh = mp.solutions.face_mesh
@@ -31,6 +34,9 @@ class BlinkDetector:
         self.blink_score = 0
         self.start_time = time.time()
         self.last_blink_time = time.time()
+        
+        # Smoothing buffers
+        self.ear_history = deque(maxlen=smoothing_window)
         
         # Landmark indices for eyes (Right and Left - straight from MediaPipe)
         # These are specific to the 468-point model
@@ -78,14 +84,16 @@ class BlinkDetector:
             dict: {
                 "blink_score": int (0-30),
                 "blink_status": str ("NORMAL" or "SUSPICIOUS"),
-                "ear_value": float (avg ear)
+                "ear_value": float (smoothed ear),
+                "raw_ear": float (instantaneous ear)
             }
         """
         if face_crop is None or face_crop.size == 0:
             return {
                 "blink_score": 0,
                 "blink_status": "NO FACE",
-                "ear_value": 0.0
+                "ear_value": 0.0,
+                "raw_ear": 0.0
             }
 
         # MediaPipe requires RGB
@@ -93,7 +101,8 @@ class BlinkDetector:
         
         results = self.face_mesh.process(rgb_face)
         
-        avg_ear = 0.0
+        current_ear = 0.0
+        smoothed_ear = 0.0
         
         if results.multi_face_landmarks:
             # We assume the crop contains the primary face
@@ -103,10 +112,14 @@ class BlinkDetector:
             left_ear = self._calculate_ear(landmarks, self.LEFT_EYE)
             right_ear = self._calculate_ear(landmarks, self.RIGHT_EYE)
             
-            avg_ear = (left_ear + right_ear) / 2.0
+            current_ear = (left_ear + right_ear) / 2.0
+            
+            # Add to history and smooth
+            self.ear_history.append(current_ear)
+            smoothed_ear = sum(self.ear_history) / len(self.ear_history)
             
             # Blink Detection Logic
-            if avg_ear < self.ear_threshold:
+            if smoothed_ear < self.ear_threshold:
                 self.frame_counter += 1
             else:
                 # If eyes were closed for sufficient number of frames, count as blink
@@ -148,6 +161,7 @@ class BlinkDetector:
         return {
             "blink_score": self.blink_score,
             "blink_status": status,
-            "ear_value": avg_ear,
+            "ear_value": smoothed_ear,
+            "raw_ear": current_ear,
             "blink_count": self.blink_count
         }

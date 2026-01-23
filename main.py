@@ -140,7 +140,12 @@ def main():
         
         # Display EAR on screen for debugging
         cv2.putText(frame, f"EAR: {blink_data['ear_value']:.2f}", (10, 60), 
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 200, 200), 1)
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 1)
+        
+        # Show Raw EAR for comparison
+        if "raw_ear" in blink_data:
+            cv2.putText(frame, f"Raw: {blink_data['raw_ear']:.2f}", (10, 85), 
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 1)
 
         cv2.imshow("Deepfake Detection System - Member 1 & 2 Integrated", frame)
 
