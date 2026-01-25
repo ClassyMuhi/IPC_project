@@ -16,7 +16,8 @@ class TextureDetector:
         # Threshold below which we consider the face to be "smooth" (potentially fake)
         # This value might need tuning based on camera quality and resolution.
         # Typically, sharp images have variance > 100.
-        self.blur_threshold = 100.0
+        # Adjusted to 60.0 for better compatibility with typical laptop webcams.
+        self.blur_threshold = 60.0
 
     def process_frame(self, face_crop):
         """
@@ -52,10 +53,15 @@ class TextureDetector:
         # If variance >> threshold, score -> 0.0 (Real)
         
         scale = 20.0 # Controls the steepness of the transition
-        try:
-            # We use logistic decay
-            score = 1.0 / (1.0 + np.exp((laplacian_var - self.blur_threshold) / scale))
-        except OverflowError:
-            score = 0.0 if laplacian_var > self.blur_threshold else 1.0
+        
+        # Calculate argument for exp
+        # val = (variance - threshold) / scale
+        val = (laplacian_var - self.blur_threshold) / scale
+        
+        # Clip to prevent overflow/underflow in exp
+        # np.exp(700) is approx limits of float64
+        val = np.clip(val, -500, 500)
+        
+        score = 1.0 / (1.0 + np.exp(val))
 
         return score, laplacian_var

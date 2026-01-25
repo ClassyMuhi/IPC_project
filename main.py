@@ -87,13 +87,19 @@ def main():
             blink_score = min(1.0, blink_data["blink_score"] / 30.0)
             
             # Texture Detector
-            texture_score, _ = texture_detector.process_frame(face_crop)
+            texture_score, texture_var = texture_detector.process_frame(face_crop)
             
             # LipSync (Placeholder: 0.0 = Real, matching 'safe' default)
             lipsync_score = 0.0 
             
         # --- 3. Fusion Engine ---
         fusion_result = fusion_engine.fuse_scores(blink_score, lipsync_score, texture_score)
+        
+        # Inject raw variance into breakdown for UI debugging
+        if face_crop is not None:
+             fusion_result["breakdown"]["texture_var"] = round(texture_var, 1)
+        else:
+             fusion_result["breakdown"]["texture_var"] = 0.0
         
         # --- 4. UI Overlay ---
         # Pass breakdown with normalized scores

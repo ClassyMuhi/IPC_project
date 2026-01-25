@@ -77,6 +77,13 @@ class UIOverlay:
             cv2.putText(frame, f"Texture Risk: {breakdown['texture']}", (x1, text_y), 
                         self.font, 0.6, tex_color, 2)
                         
+            # Texture Raw Variance (Debug Info)
+            text_y += spacing
+            # Yellow for debug info
+            var_val = breakdown.get("texture_var", 0.0)
+            cv2.putText(frame, f"Texture Var: {var_val}", (x1, text_y), 
+                        self.font, 0.6, (0, 255, 255), 2)
+                        
         else:
             # No face detected
             pass
