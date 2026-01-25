@@ -6,3 +6,5 @@ requests
 moviepy
 librosa
 scipy
+pandas
+matplotlib
