@@ -157,6 +157,58 @@ def main():
     # Sync (Temporal)
     sync_data = sync_ana.analyze_sync(mar_signal, audio_energy)
     
+    # --- VSR (Visible Speech Ratio) Calculation ---
+    # Threshold for "speech active" based on normalized audio energy
+    SPEECH_ENERGY_THRESHOLD = 0.15
+    
+    speech_active_count = 0
+    face_visible_and_speech_count = 0
+    
+    for i, f_data in enumerate(timeline_data):
+        # Check if audio is active at this frame
+        audio_val = audio_energy[i] if i < len(audio_energy) else 0
+        is_speech_active = audio_val > SPEECH_ENERGY_THRESHOLD
+        
+        if is_speech_active:
+            speech_active_count += 1
+            # Check if face was reliably visible at this frame
+            if f_data.get("reliable", False):
+                face_visible_and_speech_count += 1
+    
+    # Calculate VSR
+    if speech_active_count > 0:
+        visible_speech_ratio = face_visible_and_speech_count / speech_active_count
+    else:
+        # No speech detected, VSR is undefined; treat as 1.0 (no penalty)
+        visible_speech_ratio = 1.0
+    
+    logger.info(f"VSR: {visible_speech_ratio:.2f} (Face+Speech: {face_visible_and_speech_count}, Speech: {speech_active_count})")
+    
+    # Graded Sync Logic
+    sync_weight = 1.0
+    sync_status_label = "Valid"
+    
+    if visible_speech_ratio >= 0.6:
+        sync_weight = 1.0
+        sync_status_label = "Valid"
+    elif visible_speech_ratio >= 0.3:
+        sync_weight = 0.5
+        sync_status_label = "Partial"
+        logger.warning(f"Partial VSR ({visible_speech_ratio:.2f}) - Down-weighting sync contribution")
+    else:
+        sync_weight = 0.0
+        sync_status_label = "Not Applicable"
+        logger.warning(f"Low VSR ({visible_speech_ratio:.2f}) - Sync Analysis Ignored (Likely Edited Content)")
+        # Force sync data to neutral/safe state just in case, but Fusion will use weight=0
+        sync_data["is_synced"] = True # Neutral
+        sync_data["max_corr"] = 0.0
+    
+    vsr_data = {
+        "visible_speech_ratio": visible_speech_ratio,
+        "sync_weight": sync_weight,
+        "sync_status_label": sync_status_label
+    }
+    
     # Reliability
     percent_reliable = reliable_frames_count / len(timeline_data) if len(timeline_data) > 0 else 0
     rel_data = {
@@ -175,7 +227,7 @@ def main():
     }
     
     # Fusion
-    fusion_result = fusion.evaluate(blink_data, sync_data, tex_data, rel_data)
+    fusion_result = fusion.evaluate(blink_data, sync_data, tex_data, rel_data, vsr_data)
     logger.info(f"VERDICT: {fusion_result['verdict']} (Score: {fusion_result['final_score']})")
     
     # 4. ARTIFACT GENERATION

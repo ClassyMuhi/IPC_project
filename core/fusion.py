@@ -2,7 +2,7 @@ class FusionEngine:
     def __init__(self):
         pass
 
-    def evaluate(self, blink_data, sync_data, texture_data, reliability_data):
+    def evaluate(self, blink_data, sync_data, texture_data, reliability_data, vsr_data=None):
         """
         Combines various forensic signals into a final score.
         
@@ -11,6 +11,7 @@ class FusionEngine:
             sync_data (dict): From SyncAnalysis.
             texture_data (dict): { "mean_score": float, "mean_variance": float }
             reliability_data (dict): { ... }
+            vsr_data (dict, optional): { "visible_speech_ratio": float, "low_vsr": bool, ... }
         """
         score = 0
         reasons = []
@@ -46,6 +47,7 @@ class FusionEngine:
         max_corr = sync_data["max_corr"]
         lag = sync_data["lag_frames"]
         
+        # Calculate raw sync score first
         if max_corr < 0.15:
             sync_score = 90
             reasons.append(f"Weak Lip-Audio Correlation ({max_corr:.2f})")
@@ -57,8 +59,22 @@ class FusionEngine:
             sync_score = max(sync_score, 80)
             reasons.append(f"Significant Audio Lag ({lag} frames)")
 
+        # Apply VSR Weighting
+        sync_weight_factor = 1.0
+        sync_status = "Valid"
+        
+        if vsr_data:
+            sync_weight_factor = vsr_data.get("sync_weight", 1.0)
+            sync_status = vsr_data.get("sync_status_label", "Valid")
+            
+            if sync_weight_factor == 0.0:
+                sync_score = 0 # Ignore raw score
+                reasons.append(f"Sync Analysis Ignored (VSR: {vsr_data['visible_speech_ratio']:.2f})")
+            elif sync_weight_factor < 1.0:
+                # We will dampen the score itself, or handle it in fusion weights below
+                reasons.append(f"Sync Analysis Down-weighted (VSR: {vsr_data['visible_speech_ratio']:.2f})")
+
         # 4. Texture Analysis
-        # Score is 0 (real/sharp) to 1 (fake/smooth). We scale to 0-100.
         texture_score = texture_data["mean_score"] * 100
         texture_val = texture_data["mean_variance"]
         
@@ -68,10 +84,19 @@ class FusionEngine:
             reasons.append(f"Suspicious Skin Texture (Score: {int(texture_score)})")
             
         # 5. Fusion Logic
-        # New Weights: Blink 30%, Sync 50%, Texture 20%
-        # Texture is valuable but can be noisy on bad webcams.
+        # Base Weights: Blink 30%, Sync 50%, Texture 20%
+        w_blink = 0.3
+        w_sync = 0.5 * sync_weight_factor
+        w_texture = 0.2
         
-        final_score = (blink_score * 0.3) + (sync_score * 0.5) + (texture_score * 0.2)
+        # Re-normalize if sync is down-weighted or removed
+        total_weight = w_blink + w_sync + w_texture
+        if total_weight > 0:
+            w_blink /= total_weight
+            w_sync /= total_weight
+            w_texture /= total_weight
+        
+        final_score = (blink_score * w_blink) + (sync_score * w_sync) + (texture_score * w_texture)
         
         # Adjust Verdict Thresholds
         verdict = "REAL"
@@ -79,6 +104,14 @@ class FusionEngine:
             verdict = "FAKE"
         elif final_score > 35:
             verdict = "SUSPICIOUS"
+            
+        # Special verdict for edited content (Low VSR)
+        if sync_weight_factor == 0.0:
+            if verdict == "REAL":
+                verdict = "REAL (Edited Content)"
+            elif verdict == "SUSPICIOUS":
+                 # If suspicious due to blinking/texture but sync was ignored
+                 verdict = "INCONCLUSIVE (Edited Content)"
             
         return {
             "verdict": verdict,
@@ -90,7 +123,9 @@ class FusionEngine:
                 "blink_rate": blink_rate,
                 "av_correlation": max_corr,
                 "av_lag": lag,
-                "texture_var": texture_val
+                "texture_var": texture_val,
+                "vsr_score": vsr_data.get("visible_speech_ratio", 1.0) if vsr_data else 1.0,
+                "sync_status": sync_status
             },
             "reasons": reasons
         }
