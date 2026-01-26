@@ -104,8 +104,26 @@ class EyeAnalysis:
         duration_minutes = (n_frames / fps) / 60.0 if n_frames > 0 else 0
         rate = len(blinks) / duration_minutes if duration_minutes > 0 else 0
         
+        # Calculate Blink Consistency (Coefficient of Variation)
+        # CV = std / mean
+        cv = 1.0 # Default to high variance (irregular/safe)
+        
+        if len(blinks) > 1:
+            # Calculate intervals in seconds
+            # Use geometric centers of blinks for intervals
+            centers = [(s + e) / 2.0 for s, e in blinks]
+            intervals = np.diff(centers) # Frames
+            intervals_sec = intervals / fps
+            
+            if len(intervals_sec) > 0:
+                mean_int = np.mean(intervals_sec)
+                std_int = np.std(intervals_sec)
+                if mean_int > 0:
+                    cv = std_int / mean_int
+        
         return {
             "blink_count": len(blinks),
             "blink_rate": rate,
-            "blink_indices": blinks
+            "blink_indices": blinks,
+            "blink_interval_cv": cv
         }

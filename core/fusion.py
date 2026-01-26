@@ -42,6 +42,26 @@ class FusionEngine:
             blink_score = 30
             reasons.append(f"High blink rate ({blink_rate:.1f}/min)")
             
+        # --- Biological Constraint Gates ---
+        bio_violation = False
+        bio_reason = ""
+        
+        # 1. Low Rate Check (only if video is long enough to be sure, using sync_data frame count or generic check)
+        # Using a loose check: if rate < 8.0
+        if blink_rate < 8.0:
+            bio_violation = True
+            bio_reason = f"Sustained blink rate below natural human range ({blink_rate:.1f} < 8.0/min)"
+        
+        # 2. Robotic Regularity Check
+        # If rate is somewhat low/normal but perfectly timed
+        blink_cv = blink_data.get("blink_interval_cv", 1.0)
+        if blink_rate < 15 and blink_cv < 0.25:
+             bio_violation = True
+             bio_reason = f"Unnatural blink regularity (CV {blink_cv:.2f} < 0.25)"
+             
+        if bio_violation:
+            reasons.append(f"⛔ BIOLOGICAL ANOMALY: {bio_reason}")
+            
         # 3. Lip Sync Analysis
         sync_score = 0
         max_corr = sync_data["max_corr"]
@@ -112,7 +132,12 @@ class FusionEngine:
             elif verdict == "SUSPICIOUS":
                  # If suspicious due to blinking/texture but sync was ignored
                  verdict = "INCONCLUSIVE (Edited Content)"
-            
+        
+        # --- Verdict Locking (Biological Constraints) ---
+        if bio_violation:
+            verdict = "SUSPICIOUS (Biological Anomaly Detected)"
+            # Note: We do NOT force the score to a specific number, we just lock the label.
+                 
         return {
             "verdict": verdict,
             "final_score": int(final_score),
@@ -121,6 +146,7 @@ class FusionEngine:
                 "sync_score": sync_score,
                 "texture_score": int(texture_score),
                 "blink_rate": blink_rate,
+                "blink_interval_cv": blink_cv,
                 "av_correlation": max_corr,
                 "av_lag": lag,
                 "texture_var": texture_val,
