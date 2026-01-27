@@ -1,33 +1,112 @@
-# Deepfake Detection System - Member 1 (Face Detection)
+# 🎭 Deepfake & Edited Video Forensic Analysis System
 
-This component handles the real-time face detection pipeline using YOLOv8.
+## 📌 Project Overview
+This project is an AI-based forensic tool designed to **analyze videos and detect deepfakes, dubbing, and edited content** by combining audio-visual synchronization, biological signals, and visibility-aware logic.  
+Unlike traditional deepfake detectors, this system is **robust to real-world edits** such as cuts, B-roll, and interview-style videos.
 
-## Project Structure
-- `detectors/face_detector.py`: Main Member 1 module.
-- `main.py`: Demo script to run the webcam and verify detection.
-- `models/`: Directory for YOLO models.
+---
 
-## Setup
+## 🎯 Problem Statement
+Most existing deepfake detection systems falsely flag **edited but real videos** (news clips, interviews, reels) as fake due to broken lip-sync or missing face frames.  
+At the same time, **high-quality deepfakes** often bypass detection by maintaining good sync and visual texture.
 
-1. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+---
 
-2. **Get the Model**:
-   - Download `yolov8n-face.pt` and place it in the `models/` directory.
-   - If you cannot find the specific face model, you can download the standard `yolov8n.pt` from Ultralytics, but performance/accuracy for "faces only" might vary (it detects many objects).
-   - Link: [YOLOv8-Face on GitHub](https://github.com/derronqi/yolov8-face) or [Ultralytics](https://github.com/ultralytics/ultralytics) (export/train for face if needed).
-   
-## Usage
+## 💡 Our Solution
+We introduce **context-aware forensic analysis** using:
+- **Visible Speech Ratio (VSR)** to handle edited videos
+- **Organic Blink Detection** using biological constraints
+- **Multi-signal fusion** instead of single-metric decisions
 
-Run the verification script:
-```bash
-python main.py
-```
+This ensures:
+- Real edited videos are **not falsely accused**
+- High-quality deepfakes are **not wrongly trusted**
 
-## Member 1 Deliverable
-The `FaceDetector` class in `detectors/face_detector.py` provides:
-- `get_face_crop(frame)`: Returns `{"face_crop": img, "face_bbox": (x1, y1, x2, y2)}`.
-- Handles real-time video input.
-- Selects the largest face as the primary subject.
+---
+
+## 🧠 Key Features
+
+### 1️⃣ Visible Speech Ratio (VSR)
+- Measures how often a speaker’s face is visible **while speech is active**
+- Automatically disables lip-sync penalties when face visibility is low
+- Prevents false positives on interviews, reels, and cut-heavy videos
+
+### 2️⃣ Audio-Visual Correlation Analysis
+- Quantifies lip movement vs audio alignment
+- Detects dubbing and synthetic speech mismatches
+- Robust to minor delays (±2–3 frames)
+
+### 3️⃣ Organic Blink Detector (Biological Constraints)
+- Detects **unnatural blink rates** and **robotic regularity**
+- Enforces hard biological rules:
+  - Extremely low blink rate → suspicious
+  - Perfectly timed blinks → suspicious
+- Ensures biologically impossible videos are **never classified as REAL**
+
+### 4️⃣ Fusion-Based Verdict Engine
+- Combines sync, texture, blink, VSR, and reliability scores
+- Applies **hard overrides** for biological anomalies
+- Outputs interpretable verdicts:
+  - `REAL`
+  - `REAL (Edited Content)`
+  - `SUSPICIOUS`
+  - `SUSPICIOUS (Biological Anomaly Detected)`
+
+---
+
+## 📊 Output Report Structure
+Each analyzed video produces a detailed forensic report containing:
+- Final verdict with confidence score
+- Risk factors and warnings
+- Blink rate and variability
+- AV sync correlation and lag
+- Skin texture statistics
+- Data reliability indicator
+- Signal and correlation visualizations
+
+---
+
+## 🧪 Verification Strategy
+- Tested on real interviews, edited clips, and synthetic deepfakes
+- VSR validated using cut-heavy videos
+- Biological constraints tested via simulated blink anomalies
+- Manual and automated validation using forensic logs
+
+---
+
+## 🚀 Novelty of the Project
+- First system to **separate “edited” from “fake” using visibility-aware logic**
+- Introduces **hard biological constraints** into deepfake verdicts
+- Prevents both:
+  - False positives on real content
+  - False negatives on high-quality deepfakes
+
+---
+
+## 🏁 Conclusion
+This project moves beyond surface-level deepfake detection and brings **human biological realism and real-world editing awareness** into forensic AI — making it practical, reliable, and future-proof.
+
+---
+
+## 📁 Tech Stack
+- Python
+- OpenCV
+- MediaPipe
+- NumPy / SciPy
+- Signal Processing
+- Custom Fusion Engine
+
+---
+
+## 📌 Use Cases
+- Media forensics
+- News verification
+- Legal evidence analysis
+- Social media misinformation detection
+- Academic research
+
+---
+
+## 👨‍💻 Authors
+Developed as an academic and research-oriented forensic system.
+
