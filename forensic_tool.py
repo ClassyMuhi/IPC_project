@@ -250,6 +250,36 @@ def main():
     except Exception as e:
         logger.error(f"Artifact generation failed: {e}", exc_info=True)
 
+    # 4b. DATABASE SAVE
+    try:
+        from database import init_db, save_analysis, DEFAULT_DB
+        init_db(DEFAULT_DB)
+
+        breakdown = fusion_result.get("breakdown", {})
+        analysis_data = {
+            "video_name": os.path.basename(args.video_path),
+            "video_path": args.video_path,
+            "verdict": fusion_result["verdict"],
+            "final_score": fusion_result["final_score"],
+            "blink_score": breakdown.get("blink_score"),
+            "blink_rate": breakdown.get("blink_rate"),
+            "blink_interval_cv": breakdown.get("blink_interval_cv"),
+            "sync_score": breakdown.get("sync_score"),
+            "av_correlation": breakdown.get("av_correlation"),
+            "av_lag": breakdown.get("av_lag"),
+            "texture_score": breakdown.get("texture_score"),
+            "texture_var": breakdown.get("texture_var"),
+            "vsr_score": breakdown.get("vsr_score"),
+            "sync_status": breakdown.get("sync_status"),
+            "percent_reliable": percent_reliable,
+            "reasons": fusion_result.get("reasons", []),
+            "output_dir": args.output_dir,
+        }
+        analysis_id = save_analysis(DEFAULT_DB, analysis_data)
+        logger.info(f"Result saved to database (ID: {analysis_id})")
+    except Exception as e:
+        logger.error(f"Database save failed: {e}", exc_info=True)
+
     # 5. RENDER PASS (Overlay)
     logger.info("=== STEP 5: RENDER VIDEO (PASS 2) ===")
     

@@ -1,25 +1,25 @@
-# 🟡 FORENSIC ANALYSIS REPORT
+# 🟢 FORENSIC ANALYSIS REPORT
 
-**Target Video**: `Uncle.mp4`
-**Date**: 2026-01-26 23:09:51
+**Target Video**: `A.mp4`
+**Date**: 2026-01-28 11:08:42
 
 ## 1. Executive Summary
-### **FINAL VERDICT: SUSPICIOUS**
-### **Confidence Score: 45/100** (Higher = More likely Fake)
+### **FINAL VERDICT: REAL**
+### **Confidence Score: 9/100** (Higher = More likely Fake)
 
 ### 🚩 Top Risk Factors
-- Weak Lip-Audio Correlation (0.05)
+- High blink rate (63.8/min)
 
 ---
 ## 2. Detailed Metrics
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| Blink Rate | 38.2 / min | ✅ |
-| AV Correlation | 0.05 | ⚠️ |
-| AV Lag | -3 frames | ⚠️ |
-| Skin Texture | Score 0 (Var: 375.6) | ✅ |
+| Blink Rate | 63.8 / min | ⚠️ |
+| AV Correlation | 0.32 | ✅ |
+| AV Lag | 1 frames | ✅ |
+| Skin Texture | Score 3 (Var: 128.2) | ✅ |
 
-**Data Reliability**: 85.8%
+**Data Reliability**: 100.0%
 
 ---
 ## 3. Evidence
