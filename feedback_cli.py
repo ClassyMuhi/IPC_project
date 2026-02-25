@@ -14,7 +14,7 @@ import sys
 
 from database import (
     init_db, save_feedback, get_all_results, get_by_id,
-    compute_metrics, print_report, export_csv, DEFAULT_DB
+    compute_metrics, print_report, export_csv, export_report_md, DEFAULT_DB
 )
 
 # Try importing tabulate for enhanced table formatting
@@ -124,6 +124,11 @@ def cmd_export(args):
     export_csv(args.db, args.output)
 
 
+def cmd_report(args):
+    """Generate markdown accuracy report."""
+    export_report_md(args.db, args.output)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description='Deepfake Detector — Feedback & Accuracy CLI',
@@ -135,6 +140,8 @@ Examples:
   python feedback_cli.py submit 1 --label FAKE --notes "obvious face swap"
   python feedback_cli.py accuracy
   python feedback_cli.py export results.csv
+  python feedback_cli.py report
+  python feedback_cli.py report my_report.md
         """
     )
     parser.add_argument('--db', default=DEFAULT_DB, help='Database path')
@@ -162,6 +169,11 @@ Examples:
     p_export = subparsers.add_parser('export', help='Export labeled data to CSV')
     p_export.add_argument('output', help='Output CSV file path')
 
+    # report
+    p_report = subparsers.add_parser('report', help='Generate markdown accuracy report')
+    p_report.add_argument('output', nargs='?', default='ACCURACY_REPORT.md',
+                          help='Output file path (default: ACCURACY_REPORT.md)')
+
     args = parser.parse_args()
 
     # Initialize DB (safe to call multiple times)
@@ -176,6 +188,8 @@ Examples:
         cmd_accuracy(args)
     elif args.command == 'export':
         cmd_export(args)
+    elif args.command == 'report':
+        cmd_report(args)
 
 
 if __name__ == '__main__':

@@ -64,6 +64,7 @@ def init_db(db_path: str = DEFAULT_DB) -> None:
                 analysis_id     INTEGER NOT NULL
                                     REFERENCES analyses(id) ON DELETE CASCADE,
                 submitted_at    TEXT DEFAULT (datetime('now')),
+                system_verdict  TEXT NOT NULL,
                 ground_truth    TEXT NOT NULL,
                 notes           TEXT
             );
@@ -155,23 +156,25 @@ def save_feedback(
 
     conn = _get_connection(db_path)
     try:
-        # Verify analysis_id exists
+        # Fetch the system verdict from the linked analysis
         row = conn.execute(
-            "SELECT id FROM analyses WHERE id = ?", (analysis_id,)
+            "SELECT id, verdict FROM analyses WHERE id = ?", (analysis_id,)
         ).fetchone()
         if row is None:
             raise ValueError(f"Analysis ID {analysis_id} does not exist")
+
+        system_verdict = row['verdict']
 
         # Delete existing feedback if any (allow re-labeling)
         conn.execute(
             "DELETE FROM feedback WHERE analysis_id = ?", (analysis_id,)
         )
 
-        # Insert new feedback
+        # Insert new feedback with system verdict
         conn.execute("""
-            INSERT INTO feedback (analysis_id, ground_truth, notes)
-            VALUES (?, ?, ?)
-        """, (analysis_id, ground_truth, notes))
+            INSERT INTO feedback (analysis_id, system_verdict, ground_truth, notes)
+            VALUES (?, ?, ?, ?)
+        """, (analysis_id, system_verdict, ground_truth, notes))
         conn.commit()
     finally:
         conn.close()
@@ -193,6 +196,7 @@ def get_all_results(db_path: str) -> List[Dict]:
         rows = conn.execute("""
             SELECT
                 a.*,
+                f.system_verdict AS feedback_system_verdict,
                 f.ground_truth,
                 f.notes AS feedback_notes,
                 f.submitted_at AS feedback_date
@@ -233,6 +237,7 @@ def get_by_id(db_path: str, analysis_id: int) -> Optional[Dict]:
         row = conn.execute("""
             SELECT
                 a.*,
+                f.system_verdict AS feedback_system_verdict,
                 f.ground_truth,
                 f.notes AS feedback_notes,
                 f.submitted_at AS feedback_date

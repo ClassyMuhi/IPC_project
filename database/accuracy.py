@@ -262,3 +262,140 @@ def export_csv(db_path: str = DEFAULT_DB, output_path: str = 'accuracy_export.cs
         print(f"✅ Exported {len(rows)} labeled analyses to '{output_path}'")
     finally:
         conn.close()
+
+
+def export_report_md(db_path: str = DEFAULT_DB, output_path: str = 'ACCURACY_REPORT.md') -> str:
+    """
+    Generate a styled Markdown accuracy report and write it to a file.
+
+    Args:
+        db_path: Path to SQLite database
+        output_path: Output file path for the markdown report
+
+    Returns:
+        str: The path of the generated report file
+    """
+    from datetime import datetime
+
+    metrics = compute_metrics(db_path)
+
+    lines = []
+
+    if 'error' in metrics:
+        lines.append("# ⚠️ ACCURACY REPORT")
+        lines.append("")
+        lines.append(f"**Date**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        lines.append("")
+        lines.append(f"> **{metrics['error']}**")
+        lines.append("")
+        lines.append("Use `python feedback_cli.py submit <id> --label REAL/FAKE` to add labels.")
+        with open(output_path, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(lines) + '\n')
+        print(f"⚠️  Report generated (no data): {output_path}")
+        return output_path
+
+    # Determine overall status emoji
+    acc = metrics['overall_accuracy']
+    if acc >= 0.8:
+        emoji = "🟢"
+        status = "STRONG"
+    elif acc >= 0.5:
+        emoji = "🟡"
+        status = "MODERATE"
+    else:
+        emoji = "🔴"
+        status = "WEAK"
+
+    cm = metrics['confusion_matrix']
+    total = metrics['total_labeled']
+    real = metrics['total_real']
+    fake = metrics['total_fake']
+
+    # --- Header ---
+    lines.append(f"# {emoji} DEEPFAKE DETECTOR — ACCURACY REPORT")
+    lines.append("")
+    lines.append(f"**Date**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    lines.append("")
+
+    # Warning banner
+    if 'warning' in metrics:
+        lines.append(f"> ⚠️ **WARNING**: {metrics['warning']}")
+        lines.append("")
+
+    # --- Section 1: Executive Summary ---
+    lines.append("## 1. Executive Summary")
+    lines.append(f"### **Overall Accuracy: {acc*100:.1f}%** — {status}")
+    lines.append(f"### **Dataset**: {total} labeled samples ({fake} FAKE | {real} REAL)")
+    lines.append("")
+
+    # --- Section 2: Core Metrics ---
+    lines.append("---")
+    lines.append("## 2. Core Metrics")
+    lines.append("| Metric | Value |")
+    lines.append("| :--- | :--- |")
+    lines.append(f"| Overall Accuracy | **{metrics['overall_accuracy']*100:.1f}%** |")
+    lines.append(f"| Precision | {metrics['precision']*100:.1f}% |")
+    lines.append(f"| Recall (Sensitivity) | {metrics['recall']*100:.1f}% |")
+    lines.append(f"| F1 Score | {metrics['f1_score']*100:.1f}% |")
+    lines.append(f"| False Positive Rate | {metrics['false_positive_rate']*100:.1f}% |")
+    lines.append(f"| False Negative Rate | {metrics['false_negative_rate']*100:.1f}% |")
+    lines.append("")
+
+    # --- Section 3: Confusion Matrix ---
+    lines.append("---")
+    lines.append("## 3. Confusion Matrix")
+    lines.append("| | Predicted FAKE | Predicted REAL |")
+    lines.append("| :--- | :---: | :---: |")
+    lines.append(f"| **Actual FAKE** | TP = {cm['TP']} | FN = {cm['FN']} |")
+    lines.append(f"| **Actual REAL** | FP = {cm['FP']} | TN = {cm['TN']} |")
+    lines.append("")
+
+    # --- Section 4: Module Averages ---
+    lines.append("---")
+    lines.append("## 4. Module Score Averages")
+    lines.append("| Module | Correct Predictions | Wrong Predictions | Difference |")
+    lines.append("| :--- | :---: | :---: | :---: |")
+    mac = metrics['module_avg_correct']
+    maw = metrics['module_avg_wrong']
+    for key, name in MODULE_KEYS.items():
+        c = mac.get(key, 0.0)
+        w = maw.get(key, 0.0)
+        diff = abs(c - w)
+        lines.append(f"| {name} | {c:.3f} | {w:.3f} | ±{diff:.3f} |")
+    lines.append("")
+
+    # --- Section 5: Per-analysis detail ---
+    lines.append("---")
+    lines.append("## 5. Per-Analysis Results")
+
+    conn = _get_connection(db_path)
+    try:
+        rows = conn.execute("""
+            SELECT
+                a.id, a.video_name, a.verdict, a.final_score,
+                f.system_verdict, f.ground_truth
+            FROM analyses a
+            INNER JOIN feedback f ON a.id = f.analysis_id
+            ORDER BY a.id
+        """).fetchall()
+    finally:
+        conn.close()
+
+    lines.append("| ID | Video | System Verdict | Ground Truth | Score | Result |")
+    lines.append("| :---: | :--- | :---: | :---: | :---: | :---: |")
+    for row in rows:
+        verdict_norm = row['verdict'].split('(')[0].strip().upper()
+        gt = row['ground_truth'].strip().upper()
+        result_icon = "✅" if verdict_norm == gt else "❌"
+        score = f"{row['final_score']:.1f}" if isinstance(row['final_score'], float) else str(row['final_score'])
+        sv = row['system_verdict'] if row['system_verdict'] else row['verdict']
+        lines.append(f"| {row['id']} | {row['video_name']} | {sv} | {row['ground_truth']} | {score} | {result_icon} |")
+    lines.append("")
+
+    # Write to file
+    with open(output_path, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(lines) + '\n')
+
+    print(f"✅ Accuracy report saved to '{output_path}'")
+    return output_path
+
