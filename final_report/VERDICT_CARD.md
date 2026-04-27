@@ -1,25 +1,27 @@
-# 🟡 FORENSIC ANALYSIS REPORT
+# 🟢 FORENSIC ANALYSIS REPORT
 
-**Target Video**: `D.mp4`
-**Date**: 2026-01-25 18:57:08
+**Target Video**: `Real_2.mp4`
+**Date**: 2026-04-27 18:12:53
 
 ## 1. Executive Summary
-### **FINAL VERDICT: SUSPICIOUS**
-### **Confidence Score: 48/100** (Higher = More likely Fake)
+### **FINAL VERDICT: REAL**
+### **Confidence Score: 27/100** (Higher = More likely Fake)
 
 ### 🚩 Top Risk Factors
-- Moderate Lip-Audio Correlation (0.23)
-- Significant Audio Lag (-6 frames)
+- Moderate Lip-Audio Correlation (0.25)
+- Significant Audio Lag (-13 frames)
+- Sync Analysis Down-weighted (VSR: 0.51)
 
 ---
 ## 2. Detailed Metrics
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| Blink Rate | 48.9 / min | ✅ |
-| AV Correlation | 0.23 | ⚠️ |
-| AV Lag | -6 frames | ⚠️ |
+| Blink Rate | 32.0 / min | ✅ |
+| AV Correlation | 0.25 | ⚠️ |
+| AV Lag | -13 frames | ⚠️ |
+| Skin Texture | Score 2 (Var: 419.4) | ✅ |
 
-**Data Reliability**: 99.2%
+**Data Reliability**: 51.1%
 
 ---
 ## 3. Evidence

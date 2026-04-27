@@ -1,26 +1,12 @@
-<<<<<<< HEAD
-# Virtual environment
-venv/
-.venv/
-
-# Python cache
-__pycache__/
-*.pyc
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Env
-.env
-=======
 # Python
 __pycache__/
 *.py[cod]
 *$py.class
+*.pyc
 
 # Virtual Environment
 venv/
+.venv/
 env/
 .env
 
@@ -37,9 +23,7 @@ models/
 # Project Outputs
 outputs/
 runs/
-__pycache__/
 
 # System
 .DS_Store
 Thumbs.db
->>>>>>> 8ee875bfb0e38b8b9e13b90f4929e05d3d16110a
