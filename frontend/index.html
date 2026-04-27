@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake & Forensic Analysis</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <main class="container">
+        <header>
+            <h1><i class="fa-solid fa-microchip"></i> Forensic AI Analysis</h1>
+            <p>Detect deepfakes, dubbing, and AI edits with biological constraint analysis.</p>
+        </header>
+
+        <!-- Upload Section -->
+        <section id="upload-section" class="glass-panel active">
+            <div id="drop-zone" class="drop-zone">
+                <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                <h2>Drag & Drop Video Here</h2>
+                <p>or click to browse files</p>
+                <input type="file" id="file-input" accept="video/mp4,video/x-m4v,video/*" hidden>
+            </div>
+            <div id="file-preview" class="file-preview hidden">
+                <i class="fa-solid fa-file-video"></i>
+                <span id="file-name">video.mp4</span>
+                <button id="clear-btn" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <button id="analyze-btn" class="primary-btn" disabled>
+                <span>Analyze Video</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </section>
+
+        <!-- Loading Section -->
+        <section id="loading-section" class="glass-panel hidden">
+            <div class="loader-container">
+                <div class="scanner"></div>
+            </div>
+            <h2 id="loading-text">Extracting Biological Signals...</h2>
+            <p class="subtitle">This usually takes 10-30 seconds</p>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </section>
+
+        <!-- Error Section -->
+        <section id="error-section" class="glass-panel hidden">
+            <i class="fa-solid fa-triangle-exclamation error-icon"></i>
+            <h2>Analysis Failed</h2>
+            <p id="error-message">Something went wrong during processing.</p>
+            <button id="retry-btn" class="primary-btn">Try Again</button>
+        </section>
+
+        <!-- Results Section (Verdict Card) -->
+        <section id="results-section" class="glass-panel hidden">
+            <div class="card-header">
+                <h2>Forensic Verdict Card</h2>
+                <button id="new-analysis-btn" class="secondary-btn">New Scan</button>
+            </div>
+
+            <div class="verdict-banner" id="verdict-banner">
+                <div class="verdict-title">FINAL VERDICT</div>
+                <div class="verdict-result" id="verdict-result">REAL</div>
+            </div>
+
+            <div class="scores-grid">
+                <div class="score-card">
+                    <h3>Confidence Score</h3>
+                    <div class="score-value" id="confidence-score">0/100</div>
+                    <div class="score-sub">Higher = More suspicious</div>
+                </div>
+                <div class="score-card">
+                    <h3>Data Reliability</h3>
+                    <div class="score-value" id="reliability-score">0%</div>
+                    <div class="score-sub">Signal quality & visibility</div>
+                </div>
+            </div>
+
+            <div class="risk-factors">
+                <h3><i class="fa-solid fa-flag"></i> Top Risk Factors</h3>
+                <p id="top-risk">None detected.</p>
+            </div>
+
+            <div class="metrics-container">
+                <h3>Detailed Metrics</h3>
+                <ul class="metrics-list" id="metrics-list">
+                    <!-- Metrics will be injected here via JS -->
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
